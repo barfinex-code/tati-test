@@ -1,0 +1,161 @@
+{
+  "name": "Code Analysis Agent",
+  "description": "Агент анализа исходного кода на соответствие требованиям",
+  "endpoint_name": "code-analysis",
+  "data": {
+    "nodes": [
+      {
+        "id": "ChatInput-1",
+        "type": "genericNode",
+        "position": { "x": 100, "y": 400 },
+        "data": {
+          "type": "ChatInput",
+          "node": {
+            "display_name": "Chat Input",
+            "description": "Ввод текста от пользователя (требования или вопрос).",
+            "template": {
+              "input_value": {
+                "display_name": "Input",
+                "type": "str",
+                "value": ""
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "TextInput-Source-1",
+        "type": "genericNode",
+        "position": { "x": 100, "y": 700 },
+        "data": {
+          "type": "TextInput",
+          "node": {
+            "display_name": "Source Code Input",
+            "description": "Вставьте исходный код для анализа.",
+            "template": {
+              "input_value": {
+                "display_name": "Source Code",
+                "type": "str",
+                "multiline": true,
+                "value": ""
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "Prompt-1",
+        "type": "genericNode",
+        "position": { "x": 600, "y": 400 },
+        "data": {
+          "type": "Prompt",
+          "node": {
+            "display_name": "Analysis Prompt",
+            "description": "Промпт для анализа кода на соответствие требованиям.",
+            "template": {
+              "template": {
+                "display_name": "Template",
+                "type": "str",
+                "multiline": true,
+                "value": "You are a senior software engineer performing a thorough code review.\n\n## Task\nAnalyse the **Source Code** below and determine whether each **Requirement** has been implemented.\n\n## Requirements\n{requirements}\n\n## Source Code\n```\n{source_code}\n```\n\n## Output format\nFor each requirement produce:\n- **Requirement** — the original text\n- **Status** — one of: ✅ IMPLEMENTED, ⚠️ PARTIALLY IMPLEMENTED, ❌ NOT IMPLEMENTED\n- **Evidence** — relevant code snippets or class/function names that prove the status\n- **Comments** — any observations, risks, or suggestions\n\nAfter listing every requirement, provide:\n- **Summary** — total counts for each status\n- **Overall Compliance %** — percentage of fully implemented requirements\n\nWrite the report in **Russian**."
+              },
+              "requirements": {
+                "display_name": "Requirements",
+                "type": "str",
+                "value": ""
+              },
+              "source_code": {
+                "display_name": "Source Code",
+                "type": "str",
+                "value": ""
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "LanguageModel-1",
+        "type": "genericNode",
+        "position": { "x": 1100, "y": 400 },
+        "data": {
+          "type": "LanguageModel",
+          "node": {
+            "display_name": "Language Model",
+            "description": "LLM для анализа кода (OpenAI, Anthropic, etc.)",
+            "template": {
+              "model_name": {
+                "display_name": "Model Name",
+                "type": "str",
+                "value": "gpt-4o"
+              },
+              "temperature": {
+                "display_name": "Temperature",
+                "type": "float",
+                "value": 0.1
+              },
+              "max_tokens": {
+                "display_name": "Max Tokens",
+                "type": "int",
+                "value": 4096
+              },
+              "input_value": {
+                "display_name": "Input",
+                "type": "str",
+                "value": ""
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "ChatOutput-1",
+        "type": "genericNode",
+        "position": { "x": 1600, "y": 400 },
+        "data": {
+          "type": "ChatOutput",
+          "node": {
+            "display_name": "Analysis Report",
+            "description": "Отчёт о реализации требований.",
+            "template": {
+              "input_value": {
+                "display_name": "Input",
+                "type": "str",
+                "value": ""
+              }
+            }
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge-chat-input-to-prompt-req",
+        "source": "ChatInput-1",
+        "sourceHandle": "message",
+        "target": "Prompt-1",
+        "targetHandle": "requirements"
+      },
+      {
+        "id": "edge-source-input-to-prompt-code",
+        "source": "TextInput-Source-1",
+        "sourceHandle": "text",
+        "target": "Prompt-1",
+        "targetHandle": "source_code"
+      },
+      {
+        "id": "edge-prompt-to-llm",
+        "source": "Prompt-1",
+        "sourceHandle": "prompt",
+        "target": "LanguageModel-1",
+        "targetHandle": "input_value"
+      },
+      {
+        "id": "edge-llm-to-output",
+        "source": "LanguageModel-1",
+        "sourceHandle": "text_output",
+        "target": "ChatOutput-1",
+        "targetHandle": "input_value"
+      }
+    ]
+  }
+}
