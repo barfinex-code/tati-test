@@ -1,161 +1,352 @@
 {
   "name": "Code Analysis Agent",
-  "description": "Агент анализа исходного кода на соответствие требованиям",
+  "description": "Агент анализа исходного кода на соответствие требованиям. Принимает список требований и исходный код, генерирует структурированный отчёт.",
   "endpoint_name": "code-analysis",
+  "is_component": false,
   "data": {
     "nodes": [
       {
-        "id": "ChatInput-1",
+        "id": "ChatInput-req01",
         "type": "genericNode",
-        "position": { "x": 100, "y": 400 },
+        "position": { "x": 100, "y": 300 },
         "data": {
           "type": "ChatInput",
+          "display_name": "Requirements Input",
+          "id": "ChatInput-req01",
           "node": {
-            "display_name": "Chat Input",
-            "description": "Ввод текста от пользователя (требования или вопрос).",
+            "display_name": "Requirements Input",
+            "description": "Введите список требований для проверки.",
+            "icon": "message-square",
             "template": {
+              "_type": "Component",
               "input_value": {
-                "display_name": "Input",
+                "_input_type": "MessageTextInput",
                 "type": "str",
-                "value": ""
+                "display_name": "Requirements",
+                "value": "",
+                "input_types": ["Message"],
+                "show": true,
+                "required": true,
+                "tool_mode": true
               }
-            }
+            },
+            "outputs": [
+              {
+                "name": "message",
+                "display_name": "Requirements Message",
+                "method": "message_response",
+                "types": ["Message"],
+                "selected": "Message",
+                "cache": true,
+                "tool_mode": true
+              }
+            ]
           }
         }
       },
       {
-        "id": "TextInput-Source-1",
+        "id": "TextInput-src01",
         "type": "genericNode",
-        "position": { "x": 100, "y": 700 },
+        "position": { "x": 100, "y": 650 },
         "data": {
           "type": "TextInput",
+          "display_name": "Source Code Input",
+          "id": "TextInput-src01",
           "node": {
             "display_name": "Source Code Input",
             "description": "Вставьте исходный код для анализа.",
+            "icon": "file-code",
             "template": {
+              "_type": "Component",
               "input_value": {
-                "display_name": "Source Code",
+                "_input_type": "MultilineInput",
                 "type": "str",
-                "multiline": true,
-                "value": ""
+                "display_name": "Source Code",
+                "value": "",
+                "show": true,
+                "required": true,
+                "multiline": true
               }
-            }
+            },
+            "outputs": [
+              {
+                "name": "text",
+                "display_name": "Source Code Text",
+                "method": "text_response",
+                "types": ["Message"],
+                "selected": "Message",
+                "cache": true
+              }
+            ]
           }
         }
       },
       {
-        "id": "Prompt-1",
+        "id": "Prompt-analysis01",
         "type": "genericNode",
-        "position": { "x": 600, "y": 400 },
+        "position": { "x": 550, "y": 450 },
         "data": {
           "type": "Prompt",
+          "display_name": "Analysis Prompt",
+          "id": "Prompt-analysis01",
           "node": {
             "display_name": "Analysis Prompt",
             "description": "Промпт для анализа кода на соответствие требованиям.",
+            "icon": "file-text",
             "template": {
+              "_type": "Component",
               "template": {
-                "display_name": "Template",
+                "_input_type": "MultilineInput",
                 "type": "str",
+                "display_name": "Template",
                 "multiline": true,
-                "value": "You are a senior software engineer performing a thorough code review.\n\n## Task\nAnalyse the **Source Code** below and determine whether each **Requirement** has been implemented.\n\n## Requirements\n{requirements}\n\n## Source Code\n```\n{source_code}\n```\n\n## Output format\nFor each requirement produce:\n- **Requirement** — the original text\n- **Status** — one of: ✅ IMPLEMENTED, ⚠️ PARTIALLY IMPLEMENTED, ❌ NOT IMPLEMENTED\n- **Evidence** — relevant code snippets or class/function names that prove the status\n- **Comments** — any observations, risks, or suggestions\n\nAfter listing every requirement, provide:\n- **Summary** — total counts for each status\n- **Overall Compliance %** — percentage of fully implemented requirements\n\nWrite the report in **Russian**."
+                "value": "You are a senior software engineer performing a thorough code review.\n\n## Task\nAnalyse the **Source Code** below and determine whether each **Requirement** has been implemented.\n\n## Requirements\n{requirements}\n\n## Source Code\n```\n{source_code}\n```\n\n## Output format\nFor each requirement produce:\n- **Requirement** — the original text\n- **Status** — one of: ✅ IMPLEMENTED, ⚠️ PARTIALLY IMPLEMENTED, ❌ NOT IMPLEMENTED\n- **Evidence** — relevant code snippets or class/function names that prove the status\n- **Comments** — any observations, risks, or suggestions\n\nAfter listing every requirement, provide:\n- **Summary** — total counts for each status\n- **Overall Compliance %** — percentage of fully implemented requirements\n\nWrite the report in **Russian**.",
+                "show": true,
+                "required": true
               },
               "requirements": {
-                "display_name": "Requirements",
+                "_input_type": "MessageTextInput",
                 "type": "str",
-                "value": ""
+                "display_name": "Requirements",
+                "value": "",
+                "input_types": ["Message"],
+                "show": true,
+                "required": true
               },
               "source_code": {
-                "display_name": "Source Code",
+                "_input_type": "MessageTextInput",
                 "type": "str",
-                "value": ""
+                "display_name": "Source Code",
+                "value": "",
+                "input_types": ["Message"],
+                "show": true,
+                "required": true
               }
-            }
+            },
+            "outputs": [
+              {
+                "name": "prompt",
+                "display_name": "Prompt Message",
+                "method": "build_prompt",
+                "types": ["Message"],
+                "selected": "Message",
+                "cache": true
+              }
+            ]
           }
         }
       },
       {
-        "id": "LanguageModel-1",
+        "id": "LanguageModel-llm01",
         "type": "genericNode",
-        "position": { "x": 1100, "y": 400 },
+        "position": { "x": 1050, "y": 450 },
         "data": {
-          "type": "LanguageModel",
+          "type": "LanguageModelComponent",
+          "display_name": "Language Model",
+          "id": "LanguageModel-llm01",
           "node": {
             "display_name": "Language Model",
-            "description": "LLM для анализа кода (OpenAI, Anthropic, etc.)",
+            "description": "LLM для анализа кода. Настройте провайдер и API-ключ.",
+            "icon": "brain",
             "template": {
-              "model_name": {
-                "display_name": "Model Name",
+              "_type": "Component",
+              "model": {
+                "_input_type": "DropdownInput",
                 "type": "str",
-                "value": "gpt-4o"
+                "display_name": "Model Name",
+                "value": "gpt-4o",
+                "show": true
+              },
+              "api_key": {
+                "_input_type": "StrInput",
+                "type": "str",
+                "display_name": "API Key",
+                "value": "",
+                "password": true,
+                "show": true,
+                "required": true
               },
               "temperature": {
-                "display_name": "Temperature",
+                "_input_type": "FloatInput",
                 "type": "float",
-                "value": 0.1
-              },
-              "max_tokens": {
-                "display_name": "Max Tokens",
-                "type": "int",
-                "value": 4096
+                "display_name": "Temperature",
+                "value": 0.1,
+                "show": true
               },
               "input_value": {
-                "display_name": "Input",
+                "_input_type": "MessageTextInput",
                 "type": "str",
-                "value": ""
+                "display_name": "Input",
+                "value": "",
+                "input_types": ["Message"],
+                "show": true,
+                "required": true
+              },
+              "system_message": {
+                "_input_type": "MessageTextInput",
+                "type": "str",
+                "display_name": "System Message",
+                "value": "",
+                "input_types": ["Message"],
+                "show": true
+              },
+              "stream": {
+                "_input_type": "BoolInput",
+                "type": "bool",
+                "display_name": "Stream",
+                "value": false,
+                "show": true
               }
-            }
+            },
+            "outputs": [
+              {
+                "name": "text_output",
+                "display_name": "Text Response",
+                "method": "text_response",
+                "types": ["Message"],
+                "selected": "Message",
+                "cache": true
+              },
+              {
+                "name": "model_output",
+                "display_name": "Language Model",
+                "method": "build_model",
+                "types": ["LanguageModel"],
+                "selected": "LanguageModel",
+                "cache": true
+              }
+            ]
           }
         }
       },
       {
-        "id": "ChatOutput-1",
+        "id": "ChatOutput-report01",
         "type": "genericNode",
-        "position": { "x": 1600, "y": 400 },
+        "position": { "x": 1550, "y": 450 },
         "data": {
           "type": "ChatOutput",
+          "display_name": "Analysis Report",
+          "id": "ChatOutput-report01",
           "node": {
             "display_name": "Analysis Report",
             "description": "Отчёт о реализации требований.",
+            "icon": "message-square",
             "template": {
+              "_type": "Component",
               "input_value": {
-                "display_name": "Input",
+                "_input_type": "MessageTextInput",
                 "type": "str",
-                "value": ""
+                "display_name": "Report",
+                "value": "",
+                "input_types": ["Message", "Data", "DataFrame"],
+                "show": true,
+                "required": true
               }
-            }
+            },
+            "outputs": [
+              {
+                "name": "message",
+                "display_name": "Report Message",
+                "method": "message_response",
+                "types": ["Message"],
+                "selected": "Message",
+                "cache": true
+              }
+            ]
           }
         }
       }
     ],
     "edges": [
       {
-        "id": "edge-chat-input-to-prompt-req",
-        "source": "ChatInput-1",
-        "sourceHandle": "message",
-        "target": "Prompt-1",
-        "targetHandle": "requirements"
+        "id": "edge-req-to-prompt",
+        "source": "ChatInput-req01",
+        "target": "Prompt-analysis01",
+        "sourceHandle": "{\"dataType\": \"ChatInput\", \"id\": \"ChatInput-req01\", \"name\": \"message\", \"output_types\": [\"Message\"]}",
+        "targetHandle": "{\"fieldName\": \"requirements\", \"id\": \"Prompt-analysis01\", \"inputTypes\": [\"Message\"], \"type\": \"str\"}",
+        "data": {
+          "sourceHandle": {
+            "dataType": "ChatInput",
+            "id": "ChatInput-req01",
+            "name": "message",
+            "output_types": ["Message"]
+          },
+          "targetHandle": {
+            "fieldName": "requirements",
+            "id": "Prompt-analysis01",
+            "inputTypes": ["Message"],
+            "type": "str"
+          }
+        },
+        "animated": false
       },
       {
-        "id": "edge-source-input-to-prompt-code",
-        "source": "TextInput-Source-1",
-        "sourceHandle": "text",
-        "target": "Prompt-1",
-        "targetHandle": "source_code"
+        "id": "edge-src-to-prompt",
+        "source": "TextInput-src01",
+        "target": "Prompt-analysis01",
+        "sourceHandle": "{\"dataType\": \"TextInput\", \"id\": \"TextInput-src01\", \"name\": \"text\", \"output_types\": [\"Message\"]}",
+        "targetHandle": "{\"fieldName\": \"source_code\", \"id\": \"Prompt-analysis01\", \"inputTypes\": [\"Message\"], \"type\": \"str\"}",
+        "data": {
+          "sourceHandle": {
+            "dataType": "TextInput",
+            "id": "TextInput-src01",
+            "name": "text",
+            "output_types": ["Message"]
+          },
+          "targetHandle": {
+            "fieldName": "source_code",
+            "id": "Prompt-analysis01",
+            "inputTypes": ["Message"],
+            "type": "str"
+          }
+        },
+        "animated": false
       },
       {
         "id": "edge-prompt-to-llm",
-        "source": "Prompt-1",
-        "sourceHandle": "prompt",
-        "target": "LanguageModel-1",
-        "targetHandle": "input_value"
+        "source": "Prompt-analysis01",
+        "target": "LanguageModel-llm01",
+        "sourceHandle": "{\"dataType\": \"Prompt\", \"id\": \"Prompt-analysis01\", \"name\": \"prompt\", \"output_types\": [\"Message\"]}",
+        "targetHandle": "{\"fieldName\": \"input_value\", \"id\": \"LanguageModel-llm01\", \"inputTypes\": [\"Message\"], \"type\": \"str\"}",
+        "data": {
+          "sourceHandle": {
+            "dataType": "Prompt",
+            "id": "Prompt-analysis01",
+            "name": "prompt",
+            "output_types": ["Message"]
+          },
+          "targetHandle": {
+            "fieldName": "input_value",
+            "id": "LanguageModel-llm01",
+            "inputTypes": ["Message"],
+            "type": "str"
+          }
+        },
+        "animated": false
       },
       {
         "id": "edge-llm-to-output",
-        "source": "LanguageModel-1",
-        "sourceHandle": "text_output",
-        "target": "ChatOutput-1",
-        "targetHandle": "input_value"
+        "source": "LanguageModel-llm01",
+        "target": "ChatOutput-report01",
+        "sourceHandle": "{\"dataType\": \"LanguageModelComponent\", \"id\": \"LanguageModel-llm01\", \"name\": \"text_output\", \"output_types\": [\"Message\"]}",
+        "targetHandle": "{\"fieldName\": \"input_value\", \"id\": \"ChatOutput-report01\", \"inputTypes\": [\"Message\", \"Data\", \"DataFrame\"], \"type\": \"str\"}",
+        "data": {
+          "sourceHandle": {
+            "dataType": "LanguageModelComponent",
+            "id": "LanguageModel-llm01",
+            "name": "text_output",
+            "output_types": ["Message"]
+          },
+          "targetHandle": {
+            "fieldName": "input_value",
+            "id": "ChatOutput-report01",
+            "inputTypes": ["Message", "Data", "DataFrame"],
+            "type": "str"
+          }
+        },
+        "animated": false
       }
-    ]
+    ],
+    "viewport": { "x": 0, "y": 0, "zoom": 0.8 }
   }
 }
